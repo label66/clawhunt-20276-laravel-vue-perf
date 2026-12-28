@@ -28,7 +28,7 @@ bash setup.sh                                   # Laravel app + seed, frontend d
 
 # Prove the baseline is correct-but-slow:
 php verifier/verify.php --mode=baseline --base=http://127.0.0.1:8000 \
-    --db="$PWD/build/backend/database/database.sqlite"
+    --db="$PWD/build/backend/database/database.sqlite" --app="$PWD/build/backend"
 node verifier/frontend-check.mjs --mode=baseline --url=http://127.0.0.1:5173
 
 # Apply the reference solution and prove it passes everything:
@@ -38,7 +38,7 @@ cp workspace/backend/database/migrations/2026_12_28_000002_add_order_list_indexe
 (cd build/backend && php artisan migrate)
 (cd workspace/frontend && npm run build && npm run preview)
 php verifier/verify.php --mode=solution --base=http://127.0.0.1:8000 \
-    --db="$PWD/build/backend/database/database.sqlite"
+    --db="$PWD/build/backend/database/database.sqlite" --app="$PWD/build/backend"
 node verifier/frontend-check.mjs --mode=solution --url=http://127.0.0.1:5173
 ```
 
