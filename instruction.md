@@ -13,7 +13,7 @@ changing the API contract or losing any existing feature**.
 - `workspace/backend/` — Laravel overlay: models, `OrderController`,
   routes, migration, deterministic seeder (10,000 orders, fixed seed).
 - `workspace/frontend/` — Vue 3 + Vite app rendering the order list.
-- `setup.sh` — builds a runnable app (stock Laravel 11 + overlay, seeded
+- `setup.sh` — builds a runnable app (stock Laravel 12 + overlay, seeded
   SQLite) and installs frontend dependencies.
 - `verifier/` — the black-box acceptance verifier (API + browser).
 
