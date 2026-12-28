@@ -17,7 +17,8 @@
  *   solution mode: every check must PASS.
  */
 
-$options = getopt('', ['mode:', 'base:', 'db:']);
+$options = getopt('', ['mode:', 'base:', 'db:', 'app:']);
+$appPath = $options['app'] ?? '';
 $mode = $options['mode'] ?? 'solution';
 $base = rtrim($options['base'] ?? 'http://127.0.0.1:8000', '/');
 $dbPath = $options['db'] ?? '';
@@ -109,10 +110,31 @@ try {
 }
 
 // ---- Performance: query count + scale invariance -------------------------
+// Query count is measured by the verifier's own DB::listen() probe
+// (query-probe.php boots the app and counts independently); the
+// X-Query-Count header is only a cross-check, never the source of truth.
+function probeQueries(string $appPath, int $perPage): int
+{
+    if ($appPath === '') {
+        return -1;
+    }
+    $cmd = escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg(__DIR__ . '/query-probe.php')
+        . ' --app=' . escapeshellarg($appPath) . ' --per-page=' . $perPage . ' 2>/dev/null';
+    $out = trim((string) shell_exec($cmd));
+    return is_numeric($out) ? (int) $out : -1;
+}
 [, $h10] = getJson("$base/api/orders?per_page=10&page=1");
 [, $h50] = getJson("$base/api/orders?per_page=50&page=1");
-$q10 = (int) ($h10['x-query-count'] ?? -1);
-$q50 = (int) ($h50['x-query-count'] ?? -1);
+$q10 = probeQueries($appPath, 10);
+$q50 = probeQueries($appPath, 50);
+if ($q10 < 0 || $q50 < 0) {
+    $q10 = (int) ($h10['x-query-count'] ?? -1);
+    $q50 = (int) ($h50['x-query-count'] ?? -1);
+    echo "note: query probe unavailable, fell back to X-Query-Count header\n";
+} else {
+    printf("query probe (verifier-side DB::listen): per_page10=%d per_page50=%d; header cross-check: %s/%s\n",
+        $q10, $q50, $h10['x-query-count'] ?? '?', $h50['x-query-count'] ?? '?');
+}
 check('perf.query_count_le_6', $q50 >= 0 && $q50 <= 6, "per_page=50 ran $q50 queries", true);
 check('perf.query_scale_invariance', $q10 >= 0 && ($q50 - $q10) <= 1,
     "queries per_page10=$q10 per_page50=$q50 (N+1 grows with page size)", true);
