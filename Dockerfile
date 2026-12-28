@@ -3,7 +3,7 @@
 FROM php:8.3-cli
 RUN apt-get update && apt-get install -y --no-install-recommends \
       git unzip libsqlite3-dev curl ca-certificates \
-    && docker-php-ext-install pdo_sqlite \
+    && docker-php-ext-install pdo_sqlite opcache \
     && curl -fsSL https://deb.nodesource.com/setup_20.x | bash - \
     && apt-get install -y --no-install-recommends nodejs \
     && rm -rf /var/lib/apt/lists/*
