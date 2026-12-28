@@ -3,7 +3,7 @@
 A complete, self-verifying performance-optimization task package:
 a deliberately slow but functionally correct **workspace**, a **reference
 solution**, and a **black-box verifier** that proves the baseline is slow
-and the solution is fast — on a real Laravel 11 + Vue 3 stack.
+and the solution is fast — on a real Laravel 12 + Vue 3 stack.
 
 - Task brief / API contract / targets: [`instruction.md`](instruction.md)
 - Verification evidence (real CI logs): [`docs/verification-log.md`](docs/verification-log.md)
@@ -15,7 +15,7 @@ and the solution is fast — on a real Laravel 11 + Vue 3 stack.
 | # | Criterion | Where it is satisfied |
 |---|-----------|-----------------------|
 | 1 | Complete Laravel + Vue performance task: instructions, initial workspace, reference solution, verifier | `instruction.md`; `workspace/backend` (models, controller, migration, 10k-order deterministic seeder) + `workspace/frontend` (Vue 3); `solution/` (optimized controller, index migration, virtual-scroll `App.vue`, `apply.sh`); `verifier/verify.php` + `verifier/frontend-check.mjs` |
-| 2 | Environment starts independently and reproduces stably | `bash setup.sh` (stock Laravel 11 + overlay + seeded SQLite, fixed PRNG seed 20261228) or `docker build -t order-perf . && docker run -p 8000:8000 -p 5173:5173 order-perf`; CI rebuilds from scratch every push |
+| 2 | Environment starts independently and reproduces stably | `bash setup.sh` (stock Laravel 12 + overlay + seeded SQLite, fixed PRNG seed 20261228) or `docker build -t order-perf . && docker run -p 8000:8000 -p 5173:5173 order-perf`; CI rebuilds from scratch every push |
 | 3 | Verifier independently designed: functional + regression + correctness + performance | Functional: response shape/fields, totals & ordering & aggregates vs. SQLite truth, disjoint pages, status/search filters. Performance: query count ≤ 6, page-size scale invariance, `EXPLAIN QUERY PLAN` index check, p95 latency, DOM-row bound, search debounce (Playwright) |
 | 4 | Incomplete implementations / test-gaming fail; different correct implementations pass | Verifier is black-box (HTTP + DB truth, no source scanning): N+1 fails scale invariance, cache-masking fails the insert-then-search freshness probe, missing indexes fail the plan check; eager loading, JOINs or subqueries all pass |
 | 5 | Source & authorization statement | `ATTRIBUTION.md` + `LICENSE`: 100% original synthetic code/data (MIT), upstream Laravel/Vue/SQLite licenses listed |
