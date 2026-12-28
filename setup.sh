@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Build a runnable app from the workspace overlay:
-#   1. create a stock Laravel 11 app in build/backend (needs PHP 8.2+ & Composer)
+#   1. create a stock Laravel 12 app in build/backend (needs PHP 8.2+ & Composer)
 #   2. overlay workspace/backend (models, controller, routes, migration, seeder)
 #   3. install frontend deps in workspace/frontend (needs Node 20+)
 # Then:  (cd build/backend && php artisan migrate:fresh --seed && php artisan serve)
@@ -10,10 +10,11 @@ ROOT="$(cd "$(dirname "$0")" && pwd)"
 mkdir -p "$ROOT/build"
 
 if [ ! -d "$ROOT/build/backend/vendor" ]; then
-  composer create-project laravel/laravel:^11.0 "$ROOT/build/backend" --no-interaction --prefer-dist
+  composer create-project laravel/laravel:^12.0 "$ROOT/build/backend" --no-interaction --prefer-dist
 fi
 cp -r "$ROOT/workspace/backend/app" "$ROOT/build/backend/"
 cp -r "$ROOT/workspace/backend/routes" "$ROOT/build/backend/"
+cp -r "$ROOT/workspace/backend/bootstrap" "$ROOT/build/backend/"
 cp -r "$ROOT/workspace/backend/database" "$ROOT/build/backend/"
 cd "$ROOT/build/backend"
 [ -f .env ] || cp .env.example .env
