@@ -3,8 +3,7 @@
 Real end-to-end run on 2026-12-28 (clean build via `bash setup.sh`):
 PHP 8.3.32 (cli), Composer 2.11.4, Laravel 12, Node v24.22.1, SQLite,
 Playwright Chromium headless shell 131. Dataset seeded deterministically
-(10,000 orders). The same sequence is encoded in
-`.github/workflows/verify.yml` for CI reproduction.
+(10,000 orders). Reproduce with the commands in README.md (Quick start).
 
 ## Benchmark summary
 
